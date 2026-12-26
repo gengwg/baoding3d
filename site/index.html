@@ -33,7 +33,7 @@ a{color:inherit}
 #start p{margin:0 0 20px;max-width:34em;font-size:17px}
 #start .lang{position:absolute;top:16px;right:16px;min-height:44px;padding:0 18px;border-radius:6px;background:var(--paper);color:var(--ink);font-weight:700}
 [hidden]{display:none!important}
-.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:860px}
+.modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;max-width:1060px}
 .modes button{background:var(--paper);color:var(--ink);text-align:left;padding:14px 16px;border-radius:6px;min-height:76px}
 .modes button:hover:not(:disabled){background:#ffd45e}
 .modes button:disabled{opacity:.45;cursor:default}
@@ -61,13 +61,15 @@ kbd{font:700 13px/1 "Noto Sans SC",sans-serif;background:var(--paper);color:var(
 #mini canvas{width:100%;height:100%;display:block}
 .card{position:absolute;left:18px;top:180px;width:min(400px,calc(100vw - 44px));background:var(--paper);color:var(--ink);border-radius:8px;padding:16px 18px 14px;transform:translateY(12px);opacity:0;visibility:hidden;transition:.3s}
 .card.on{transform:none;opacity:1;visibility:visible}
-.card h2{font:900 25px/1.25 "Noto Serif SC",serif;margin:0 34px 6px 0;color:var(--red)}
+@media(min-width:761px){.card{max-height:calc(100dvh - 330px);overflow:auto}}.card h2{font:900 25px/1.25 "Noto Serif SC",serif;margin:0 34px 6px 0;color:var(--red)}
 .card p{margin:0;font-size:16px}.card small{display:block;margin-top:8px;font-size:13px;color:#75594c}
 .x{position:absolute;right:4px;top:4px;width:44px;height:44px;font-size:22px}
 dialog{color-scheme:light;border:0;padding:0;color:var(--ink);background:var(--paper);border-radius:10px;width:min(1040px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
 dialog::backdrop{background:rgba(20,10,8,.6)}
 dialog h2{font:900 26px/1.3 "Noto Serif SC",serif;margin:0;padding:16px 20px 10px}
 #pl{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0 18px;padding:0 20px 20px}
+#rent{position:absolute;left:50%;bottom:132px;z-index:2;transform:translateX(-50%);background:var(--paper);color:var(--ink);border-radius:8px;padding:12px 20px;font-weight:700;font-size:17px;display:none;white-space:nowrap}#rent.on{display:block}
+@media(pointer:coarse){#rent{bottom:176px}}
 #scale{display:flex;gap:8px;padding:0 20px 12px}#scale button{min-height:44px;padding:0 18px;border-radius:5px;background:#f0e2c8;font-weight:700}#scale button[aria-pressed=true]{background:var(--red);color:#fff}
 #map{position:relative;aspect-ratio:1/1;overflow:hidden;border-radius:6px;background:#e9e1cf;cursor:crosshair}
 #map canvas{width:100%;height:100%;display:block}
@@ -93,11 +95,12 @@ dialog h2{font:900 26px/1.3 "Noto Serif SC",serif;margin:0;padding:16px 20px 10p
   <button id="mini" aria-label="打开地图" data-a="打开地图"><canvas width="300" height="300"></canvas></button>
   <nav aria-label="控制" data-a="控制">
     <div id="times"><button data-time="day" aria-pressed="true" data-t="白天">白天</button><button data-time="dusk" data-t="黄昏">黄昏</button><button data-time="night" data-t="夜晚">夜晚</button></div>
-    <div><button id="wx" data-t="晴">晴</button><button id="fire" data-t="烟花">烟花</button><button id="snd" aria-pressed="true" data-t="声音">声音</button></div>
-    <div id="modes"><button data-mode="ride" data-t="骑行">骑行</button><button data-mode="fly" data-t="飞行">飞行</button><button data-mode="train" data-t="火车">火车</button><button data-mode="tour" data-t="导览">导览</button></div>
+    <div><button data-wx="clear" aria-pressed="true" data-t="晴">晴</button><button data-wx="rain" data-t="雨">雨</button><button data-wx="snow" data-t="雪">雪</button><button id="fire" data-t="烟花">烟花</button><button id="snd" aria-pressed="true" data-t="声音">声音</button></div>
+    <div id="modes"><button data-mode="ride" data-t="骑行">骑行</button><button data-mode="fly" data-t="飞行">飞行</button><button data-mode="train" data-t="火车">火车</button><button data-mode="hsr" data-t="高铁">高铁</button><button data-mode="tour" data-t="导览">导览</button></div>
     <div><button id="places" data-t="地点">地点</button><button id="more" data-t="说明">说明</button><button class="lang">English</button><claude-share></claude-share></div>
   </nav>
   <article class="card" id="card" aria-live="polite"><button class="x" aria-label="关闭" data-a="关闭">×</button><h2></h2><p></p><small></small></article>
+  <button id="rent"></button>
   <div id="pad"><div><button data-k="KeyA" data-t="左">左</button><button data-k="KeyD" data-t="右">右</button></div><div><button data-k="KeyS" data-t="刹车">刹车</button><button data-k="KeyW" data-t="蹬车">蹬车</button></div></div>
   <div id="where"><div id="street">保定</div><small><span data-t="地图数据 ©">地图数据 ©</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></small></div>
   <div id="speed"><div id="sp"><b>0</b> <span data-t="公里/时">公里/时</span></div><div id="keys"></div></div>
@@ -106,7 +109,7 @@ dialog h2{font:900 26px/1.3 "Noto Serif SC",serif;margin:0;padding:16px 20px 10p
   <button class="lang">English</button>
   <h1 data-t="保定">保定</h1>
   <p data-t="直隶总督的老城，驴肉火烧的老家。按真实地图一街一巷搭起来的保定，想怎么逛？">直隶总督的老城，驴肉火烧的老家。按真实地图一街一巷搭起来的保定，想怎么逛？</p>
-  <div class="modes"><button data-mode="ride" disabled><b data-t="骑行">骑行</b><span data-t="骑车穿街走巷">骑车穿街走巷</span></button><button data-mode="fly" disabled><b data-t="飞行">飞行</b><span data-t="从屋顶上看全城">从屋顶上看全城</span></button><button data-mode="train" disabled><b data-t="坐火车">坐火车</b><span data-t="沿京广线穿城而过">沿京广线穿城而过</span></button><button data-mode="tour" disabled><b data-t="导览">导览</b><span data-t="坐着看，听介绍">坐着看，听介绍</span></button></div>
+  <div class="modes"><button data-mode="ride" disabled><b data-t="骑行">骑行</b><span data-t="骑车穿街走巷">骑车穿街走巷</span></button><button data-mode="fly" disabled><b data-t="飞行">飞行</b><span data-t="从屋顶上看全城">从屋顶上看全城</span></button><button data-mode="train" disabled><b data-t="坐火车">坐火车</b><span data-t="沿京广线穿城而过">沿京广线穿城而过</span></button><button data-mode="hsr" disabled><b data-t="坐高铁">坐高铁</b><span data-t="时速 350 公里过保定东站">时速 350 公里过保定东站</span></button><button data-mode="tour" disabled><b data-t="导览">导览</b><span data-t="坐着看，听介绍">坐着看，听介绍</span></button></div>
   <div id="bar" style="--p:0"><span data-t="正在加载地图">正在加载地图</span><i></i></div>
 </section>
 <dialog id="dp" aria-labelledby="dpt"><button class="x" aria-label="关闭" data-a="关闭">×</button><h2 id="dpt" data-t="去哪儿？点地图也行">去哪儿？点地图也行</h2><div id="scale"><button data-s="0" aria-pressed="true" data-t="老城">老城</button><button data-s="1" aria-pressed="false" data-t="全城">全城</button></div><div id="pl"><div id="map"><canvas width="1200" height="1200"></canvas></div><div id="list"></div></div></dialog>
