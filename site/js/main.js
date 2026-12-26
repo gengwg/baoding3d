@@ -66,10 +66,10 @@ async function boot() {
     audio.start(); const prev = S.mode;
     fade(() => {
       S.mode = m; $('#start').classList.add('off'); $('#hud').classList.add('on'); press('#modes button', b => b.dataset.mode === m); bike.g.visible = m === 'ride'; card(null); S.seen = null; S.ly = S.lp = 0;
-      if (m === 'ride' && !keep) { if (prev === 'fly') { const q = city.grid.near(S.fx, S.fz, 400, notPath); if (q) { S.x = q.x; S.z = q.z; S.h = Math.atan2(q.dx, q.dz); S.v = 0; } } else if (prev === 'intro' || prev === 'train' || prev === 'hsr' || prev === 'tour') startRide(); }
+      if (m === 'ride' && !keep) { if (prev === 'fly') { const q = city.grid.near(S.fx, S.fz, 400, notPath); if (q) { S.h = Math.atan2(q.dx, q.dz); const w = Math.max(0, q.data.w / 2 - 1.3); S.x = q.x - Math.cos(S.h) * w; S.z = q.z + Math.sin(S.h) * w; S.v = 0; } } else if (prev === 'intro' || prev === 'train' || prev === 'hsr' || prev === 'tour') startRide(); }
       if (m === 'fly' && !keep) { if (prev === 'ride') { S.fx = S.x; S.fz = S.z; S.fy = 45; S.fh = S.h; S.fp = -.25; } else { const p = places[0]; S.fx = p.x - 420; S.fz = p.z + 620; S.fy = 150; S.fh = face(S.fx, S.fz, p.x + 160, p.z + 60); S.fp = -.26; } }
       if (m === 'train' || m === 'hsr') { const l = lines[m]; l.t.d = l.from; S.h2 = undefined; } if (m === 'tour') { S.tour = -1; nextStop(); }
-      showKeys(); $('#sp').style.visibility = m === 'tour' ? 'hidden' : ''; $('#pad').style.display = m === 'ride' || m === 'fly' ? '' : 'none'; canvas.focus();
+      showKeys(); $('#sp').style.visibility = m === 'tour' ? 'hidden' : ''; $('#pad').style.display = m === 'ride' || m === 'fly' ? '' : 'none'; $('#pad').classList.toggle('fly', m === 'fly'); for (const [k, ride, fly] of [['KeyS', '刹车', '后退'], ['KeyW', '蹬车', '前飞']]) { const b = $(`#pad [data-k=${k}]`); b.dataset.t = m === 'fly' ? fly : ride; b.textContent = t(b.dataset.t); } canvas.focus();
     });
   }
   // shared e-bikes: hop on at any row, hop off anywhere
