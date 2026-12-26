@@ -41,8 +41,8 @@ const keptRails=rails.filter(r=>/京广|雄忻|石雄/.test(r.n)||r.p.every(p=>m
 
 // ---------- buildings
 // hand-made landmarks replace whatever the data has there: x, z, radius (m)
-const SKIP=[[-297,311,17],[-467,466,16],[-567,409,26],[4090,-1815,112],[-3425,-4918,34],[1835,-902,36],[-804,430,22],[-722,560,16],[-303,338,13],[-3524,-1093,32],[1791,-350,8],[1822,-352,8]];
-const RECT=[[8205,-215,130,62,-61],[-3420,-4850,66,40,0],[4215,-1790,62,170,0],[-2262,-37,130,62,35],[8294,-161,110,40,-61],[8350,-130,240,45,-61]]; // stations and forecourts: x,z,half length,half width,angle
+const SKIP=[[-297,311,17],[-467,466,16],[-567,409,26],[4090,-1815,112],[-3425,-4918,34],[1835,-902,36],[-804,430,22],[-722,560,16],[-303,338,13],[-1621,1004,16],[-1331,1103,21],[-1706,998,29],[-1831,1010,20],[-1923,990,15],[1791,-350,8],[1822,-352,8]];
+const RECT=[[4945,-45,125,150,0],[-3524,-1100,110,90,0],[8205,-215,130,62,-61],[-3420,-4850,66,40,0],[4215,-1790,62,170,0],[-2262,-37,130,62,35],[8294,-161,110,40,-61],[8350,-130,240,45,-61]]; // stations and forecourts: x,z,half length,half width,angle
 const skip=(x,z)=>SKIP.some(s=>Math.hypot(x-s[0],z-s[1])<s[2])||RECT.some(([a,b,l,w,g])=>{const c=Math.cos(g*Math.PI/180),s=Math.sin(g*Math.PI/180),u=(x-a)*c+(z-b)*s,v=-(x-a)*s+(z-b)*c;return Math.abs(u)<l&&Math.abs(v)<w})
   ||(()=>{const s=-(x+806)*-.156+-(z-446)*.988,o=(x+806)*.988+(z-446)*.156;return s>12&&s<226&&Math.abs(o)<25})(); // the governor's office axis
 const obb=p=>{let b=null;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length],l=Math.hypot(q[0]-p[i][0],q[1]-p[i][1]);if(l<8)continue;const ux=(q[0]-p[i][0])/l,uz=(q[1]-p[i][1])/l;let a=1e9,c=-1e9,d=1e9,e=-1e9;for(const r of p){const u=r[0]*ux+r[1]*uz,v=-r[0]*uz+r[1]*ux;a=Math.min(a,u);c=Math.max(c,u);d=Math.min(d,v);e=Math.max(e,v)}const A=(c-a)*(e-d);if(!b||A<b.A)b={A,l:Math.max(c-a,e-d)/10,w:Math.min(c-a,e-d)/10,q:[[a,d],[c,d],[c,e],[a,e]].map(([u,v])=>[Math.round(u*ux-v*uz),Math.round(u*uz+v*ux)])}}return b};
@@ -57,18 +57,19 @@ const all=[];zlib.gunzipSync(fs.readFileSync(file('data/buildings.tsv.gz'))).toS
 // nothing may stand on a carriageway or the main line
 const G=new Map(),C=400;for(const b of all){const q=box(b.p);for(let i=Math.floor(q[0]/C);i<=Math.floor(q[2]/C);i++)for(let j=Math.floor(q[1]/C);j<=Math.floor(q[3]/C);j++){const k=i+','+j;G.has(k)?G.get(k).push(b):G.set(k,[b])}}
 const clear=(line,ends)=>{for(let i=0;i<line.length-1;i++){const[a,b]=line[i],[c,d]=line[i+1],n=Math.ceil(Math.hypot(c-a,d-b)/30)||1;for(let k=0;k<=n;k++){const x=a+(c-a)*k/n,y=b+(d-b)*k/n;for(const q of G.get(Math.floor(x/C)+','+Math.floor(y/C))||[])if(!q.gone&&pip(x,y,q.p))q.gone=1}}};
-for(const r of roads)if(!/footway|path|service|pedestrian|track/.test(r.c)&&r.b>=0)clear(r.p);for(const r of main)clear(r.p);
+for(const r of roads)if(!/footway|path|service|pedestrian|track/.test(r.c)&&r.b>=0)clear(r.p);for(const r of main)for(const o of [-35,0,35])clear(r.p.map((q,i)=>{const a=r.p[Math.max(0,i-1)],b=r.p[Math.min(r.p.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[q[0]-(b[1]-a[1])/l*o,q[1]+(b[0]-a[0])/l*o]}));
 const live=all.filter(b=>!b.gone);
 // local height: area-weighted mean of measured heights within ~90 m
 const N=new Map(),D=900;for(const b of live)if(b.h!==null&&b.a>180){const k=Math.floor(b.cx/D)+','+Math.floor(b.cy/D);N.has(k)?N.get(k).push(b):N.set(k,[b])}
 const local=b=>{let s=0,n=0;const i=Math.floor(b.cx/D),j=Math.floor(b.cy/D);for(let u=-1;u<2;u++)for(let v=-1;v<2;v++)for(const q of N.get((i+u)+','+(j+v))||[])if(Math.hypot(q.cx-b.cx,q.cy-b.cy)<D){s+=q.h*q.a;n+=q.a}return n?s/n:0};
-const zs=k=>zones.filter(z=>k.includes(z.k)).map(z=>within(z.p)),ind=zs(['ind']),civ=zs(['school','civic']),village=osm.elements.filter(e=>e.type==='node'&&/^(village|hamlet)$/.test(e.tags?.place)).map(px);
+const zs=k=>zones.filter(z=>k.includes(z.k)).map(z=>within(z.p)),ind=zs(['ind']),civ=zs(['school','civic']),parks=zs(['park']),village=osm.elements.filter(e=>e.type==='node'&&/^(village|hamlet)$/.test(e.tags?.place)).map(px);
 // kinds: 0 bungalow 1 walk-up 2 tower 3 shop/other 4 shed 5 civic 6 old grey-brick 7 Huizhou white wall
 const blds=[],stat={};
 for(const b of live){
   const {a,cx,cy,o}=b,r=hash(b.id+1),m=local(b),h=b.h??m,her=heritage.find(z=>z[2](cx,cy)),inI=ind.some(z=>z(cx,cy)),inC=civ.some(z=>z(cx,cy)),slab=o.l>=20&&o.w>=8&&o.w<=19&&a>=220&&a<=1700&&a/(o.l*o.w)>.62;
   let k,f,p=b.p;
   if(her&&a<900){k=her[1]?7:6;f=her[1]&&a>480?2:1;if(a/(o.l*o.w)>.7&&o.l*o.w<900)p=area(o.q)<0?o.q.slice().reverse():o.q}
+  else if(a<420&&!b.fl&&parks.some(z=>z(cx,cy))){k=6;f=1;if(a/(o.l*o.w)>.7)p=area(o.q)<0?o.q.slice().reverse():o.q}
   else if(b.fl>=9){k=2;f=b.fl}
   else if(!inI&&a>230&&a<2600&&h>=34&&(m>=17||a<1100&&h>=40)){k=2;f=Math.max(11,Math.min(33,Math.round(h*.5)))}
   else if(b.fl){k=inC?5:slab?1:3;f=b.fl}
